@@ -42,7 +42,7 @@ export function CoverageCheckerSection({
   }, [query, activeZone]);
 
   const handleSelect = (locality: HyderabadLocality) => {
-    onSelectLocalityForBooking(`${locality.name} (${locality.pincode})`);
+    onSelectLocalityForBooking(locality.name);
   };
 
   return (
@@ -118,8 +118,11 @@ export function CoverageCheckerSection({
         {filteredLocalities.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredLocalities.map((locality) => {
-              const formattedValue = `${locality.name} (${locality.pincode})`;
-              const isSelected = selectedLocality === formattedValue;
+              const isSelected =
+                Boolean(selectedLocality) &&
+                selectedLocality
+                  .toLowerCase()
+                  .includes(locality.name.split('&')[0].trim().toLowerCase());
 
               return (
                 <div

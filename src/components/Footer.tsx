@@ -1,4 +1,5 @@
 import { BUSINESS_CONFIG } from '../data/zentrixaData';
+import { Link } from '../lib/router';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -12,8 +13,8 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           <div className="md:col-span-5">
-            <a
-              href="#top"
+            <Link
+              to="/"
               className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.025em] text-white"
             >
               <svg
@@ -37,7 +38,7 @@ export function Footer() {
                 <circle cx="12" cy="12" r="1.4" fill="#F59E0B" />
               </svg>
               <span>{BUSINESS_CONFIG.brandName}</span>
-            </a>
+            </Link>
             <p className="mt-4 text-sm text-slate-400 leading-relaxed max-w-md">
               {BUSINESS_CONFIG.experienceYears} years of master residential and commercial plumbing
               paired with specialized non-destructive infrared thermal imaging across{' '}
@@ -47,32 +48,37 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-3">
-            <h3 className="text-sm font-semibold text-white">Navigation</h3>
+            <h3 className="text-sm font-semibold text-white">Pages</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li>
-                <a href="#thermal-scan" className="hover:text-white transition-colors">
-                  Thermal Comparison
-                </a>
+                <Link to="/" className="hover:text-white transition-colors">
+                  Home
+                </Link>
               </li>
               <li>
-                <a href="#services" className="hover:text-white transition-colors">
-                  Plumbing Services
-                </a>
+                <Link to="/thermal-detection" className="hover:text-white transition-colors">
+                  Thermal Detection
+                </Link>
               </li>
               <li>
-                <a href="#track-record" className="hover:text-white transition-colors">
-                  Hyderabad Track Record
-                </a>
+                <Link to="/services" className="hover:text-white transition-colors">
+                  Services &amp; Track Record
+                </Link>
               </li>
               <li>
-                <a href="#estimator" className="hover:text-white transition-colors">
+                <Link to="/estimator" className="hover:text-white transition-colors">
                   Cost Estimator
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#coverage" className="hover:text-white transition-colors">
-                  Coverage Checker
-                </a>
+                <Link to="/coverage" className="hover:text-white transition-colors">
+                  Hyderabad Coverage
+                </Link>
+              </li>
+              <li>
+                <Link to="/book" className="hover:text-white transition-colors">
+                  Book Inspection
+                </Link>
               </li>
             </ul>
           </div>

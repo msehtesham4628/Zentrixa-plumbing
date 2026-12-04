@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { HomeOverviewSection } from './components/HomeOverviewSection';
 import { ThermalComparisonSection } from './components/ThermalComparisonSection';
 import { ServicesSection } from './components/ServicesSection';
 import { CaseStudiesSection } from './components/CaseStudiesSection';
@@ -14,12 +15,19 @@ import {
   type BookingDraftState,
 } from './components/BookingWhatsAppSection';
 import { Footer } from './components/Footer';
-import { ISSUE_CATEGORIES, TIME_SLOTS } from './data/zentrixaData';
+import { WhatsAppFloatButton } from './components/WhatsAppFloatButton';
+import {
+  HYDERABAD_DROPDOWN_GROUPS,
+  ISSUE_CATEGORIES,
+  TIME_SLOTS,
+} from './data/zentrixaData';
+import { RouterProvider, useRouter } from './lib/router';
 
 const INITIAL_DRAFT: BookingDraftState = {
   name: '',
   phone: '',
   locality: '',
+  customLocality: '',
   propertyType: 'apartment',
   urgency: 'routine',
   issueCategory: ISSUE_CATEGORIES[0],
@@ -28,16 +36,32 @@ const INITIAL_DRAFT: BookingDraftState = {
   attachedEstimate: null,
 };
 
-export default function App() {
+const ALL_DROPDOWN_AREAS = HYDERABAD_DROPDOWN_GROUPS.flatMap((group) => group.areas);
+
+function resolveDropdownLocality(rawLocality: string): {
+  locality: string;
+  customLocality: string;
+} {
+  const trimmed = rawLocality.trim();
+  const exact = ALL_DROPDOWN_AREAS.find(
+    (area) => area.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (exact) {
+    return { locality: exact, customLocality: '' };
+  }
+  const partial = ALL_DROPDOWN_AREAS.find((area) =>
+    area.toLowerCase().includes(trimmed.split('&')[0].trim().toLowerCase())
+  );
+  if (partial && partial !== 'Other Hyderabad Area') {
+    return { locality: partial, customLocality: '' };
+  }
+  return { locality: 'Other Hyderabad Area', customLocality: trimmed };
+}
+
+function ZentrixaPages() {
+  const { pathname, navigate } = useRouter();
   const [bookingDraft, setBookingDraft] = useState<BookingDraftState>(INITIAL_DRAFT);
   const [handoffNotice, setHandoffNotice] = useState<string | null>(null);
-
-  const scrollToBooking = useCallback(() => {
-    const el = document.getElementById('booking');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
 
   const updateDraft = useCallback((patch: Partial<BookingDraftState>) => {
     setBookingDraft((prev) => ({ ...prev, ...patch }));
@@ -48,9 +72,9 @@ export default function App() {
       urgency: 'routine',
       issueCategory: ISSUE_CATEGORIES[0],
     });
-    setHandoffNotice('Selected Thermal Imaging Inspection — enter your Hyderabad site details below.');
-    scrollToBooking();
-  }, [scrollToBooking, updateDraft]);
+    setHandoffNotice('Selected Thermal Imaging Inspection — complete your Hyderabad site details below.');
+    navigate('/book');
+  }, [navigate, updateDraft]);
 
   const handleEmergencyDispatch = useCallback(() => {
     updateDraft({
@@ -58,9 +82,9 @@ export default function App() {
       issueCategory: ISSUE_CATEGORIES[2],
       timeSlot: TIME_SLOTS[0],
     });
-    setHandoffNotice('Urgent Leak Emergency priority enabled — complete your details to message dispatch immediately.');
-    scrollToBooking();
-  }, [scrollToBooking, updateDraft]);
+    setHandoffNotice('Urgent Leak Emergency priority enabled — submit to connect on WhatsApp immediately.');
+    navigate('/book');
+  }, [navigate, updateDraft]);
 
   const handleSelectThermalScenario = useCallback(
     (issueLabel: string) => {
@@ -68,10 +92,10 @@ export default function App() {
         urgency: 'routine',
         issueCategory: issueLabel,
       });
-      setHandoffNotice(`Selected "${issueLabel}" from the thermal comparison viewer.`);
-      scrollToBooking();
+      setHandoffNotice(`Selected "${issueLabel}" from Thermal Detection.`);
+      navigate('/book');
     },
-    [scrollToBooking, updateDraft]
+    [navigate, updateDraft]
   );
 
   const handleSelectService = useCallback(
@@ -84,11 +108,11 @@ export default function App() {
       setHandoffNotice(
         isEmergency
           ? `Urgent priority enabled for "${issueLabel}".`
-          : `Pre-selected "${issueLabel}" in your booking request.`
+          : `Selected "${issueLabel}" for your inspection.`
       );
-      scrollToBooking();
+      navigate('/book');
     },
-    [bookingDraft.timeSlot, scrollToBooking, updateDraft]
+    [bookingDraft.timeSlot, navigate, updateDraft]
   );
 
   const handleCarryEstimate = useCallback(
@@ -98,55 +122,86 @@ export default function App() {
         urgency: payload.isEmergency ? 'emergency' : 'routine',
         attachedEstimate: payload.summaryText,
       });
-      setHandoffNotice('Cost estimate carried over into your WhatsApp booking request.');
-      scrollToBooking();
+      setHandoffNotice('Cost estimate carried over into your booking request.');
+      navigate('/book');
     },
-    [scrollToBooking, updateDraft]
+    [navigate, updateDraft]
   );
 
   const handleSelectLocality = useCallback(
     (localityName: string) => {
-      updateDraft({ locality: localityName });
-      setHandoffNotice(`Selected ${localityName} from the Hyderabad coverage directory.`);
-      scrollToBooking();
+      const resolved = resolveDropdownLocality(localityName);
+      updateDraft({
+        locality: resolved.locality,
+        customLocality: resolved.customLocality,
+      });
+      setHandoffNotice(`Selected ${localityName} from Hyderabad Service Areas.`);
+      navigate('/book');
     },
-    [scrollToBooking, updateDraft]
+    [navigate, updateDraft]
   );
+
+  const renderActivePage = () => {
+    switch (pathname) {
+      case '/thermal-detection':
+        return (
+          <ThermalComparisonSection
+            onSelectScenarioForBooking={handleSelectThermalScenario}
+          />
+        );
+      case '/services':
+        return (
+          <>
+            <ServicesSection onSelectService={handleSelectService} />
+            <CaseStudiesSection />
+          </>
+        );
+      case '/estimator':
+        return <CostEstimatorSection onCarryEstimateToBooking={handleCarryEstimate} />;
+      case '/coverage':
+        return (
+          <CoverageCheckerSection
+            selectedLocality={bookingDraft.locality}
+            onSelectLocalityForBooking={handleSelectLocality}
+          />
+        );
+      case '/book':
+        return (
+          <BookingWhatsAppSection
+            draft={bookingDraft}
+            onUpdateDraft={updateDraft}
+            handoffNotice={handoffNotice}
+            onDismissHandoffNotice={() => setHandoffNotice(null)}
+          />
+        );
+      case '/':
+      default:
+        return (
+          <>
+            <HeroSection
+              onBookThermal={handleHeroBookThermal}
+              onEmergencyDispatch={handleEmergencyDispatch}
+            />
+            <HomeOverviewSection />
+          </>
+        );
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0B111E]">
-      <Navbar onBookClick={scrollToBooking} />
-
-      <main className="flex-1">
-        <HeroSection
-          onBookThermal={handleHeroBookThermal}
-          onEmergencyDispatch={handleEmergencyDispatch}
-        />
-
-        <ThermalComparisonSection
-          onSelectScenarioForBooking={handleSelectThermalScenario}
-        />
-
-        <ServicesSection onSelectService={handleSelectService} />
-
-        <CaseStudiesSection />
-
-        <CostEstimatorSection onCarryEstimateToBooking={handleCarryEstimate} />
-
-        <CoverageCheckerSection
-          selectedLocality={bookingDraft.locality}
-          onSelectLocalityForBooking={handleSelectLocality}
-        />
-
-        <BookingWhatsAppSection
-          draft={bookingDraft}
-          onUpdateDraft={updateDraft}
-          handoffNotice={handoffNotice}
-          onDismissHandoffNotice={() => setHandoffNotice(null)}
-        />
-      </main>
-
+      <Navbar />
+      <main className="flex-1">{renderActivePage()}</main>
       <Footer />
+      <WhatsAppFloatButton />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <RouterProvider>
+      <ZentrixaPages />
+    </RouterProvider>
   );
 }

@@ -345,6 +345,88 @@ export const HYDERABAD_LOCALITIES: HyderabadLocality[] = [
   { name: 'Shamshabad & Airport Corridor', zone: 'South & East', pincode: '501218', etaWindow: '60 – 80 mins', emergencyReady: false, sectors: 'Commercial & Hospitality', landmarks: 'RGIA, Pahadi Shareef, ORR' },
 ];
 
+export interface HyderabadDropdownGroup {
+  zone: string;
+  areas: string[];
+}
+
+export const HYDERABAD_DROPDOWN_GROUPS: HyderabadDropdownGroup[] = [
+  {
+    zone: 'Banjara Hills & Jubilee Hills',
+    areas: [
+      'Banjara Hills Road No. 1',
+      'Banjara Hills Road No. 2',
+      'Banjara Hills Road No. 3',
+      'Banjara Hills Road No. 10',
+      'Banjara Hills Road No. 12',
+      'Banjara Hills Road No. 14',
+      'Jubilee Hills Checkpost',
+      'Jubilee Hills Road No. 36',
+      'Jubilee Hills Road No. 45',
+      'Film Nagar',
+    ],
+  },
+  {
+    zone: 'West & IT Corridor',
+    areas: [
+      'Gachibowli',
+      'Madhapur',
+      'HITEC City',
+      'Kondapur',
+      'Financial District / Nanakramguda',
+      'Manikonda',
+      'Kokapet',
+      'Narsingi',
+      'Miyapur',
+      'Hafeezpet',
+      'Chandanagar',
+    ],
+  },
+  {
+    zone: 'Central Hyderabad',
+    areas: [
+      'Masab Tank',
+      'Mehdipatnam',
+      'Tolichowki',
+      'Shaikpet',
+      'Somajiguda',
+      'Panjagutta',
+      'Begumpet',
+      'Ameerpet',
+      'Khairatabad',
+      'Lakdikapul',
+      'Himayatnagar',
+      'Abids',
+    ],
+  },
+  {
+    zone: 'North & Secunderabad',
+    areas: [
+      'Kukatpally / KPHB',
+      'Secunderabad',
+      'Marredpally',
+      'Trimulgherry',
+      'Sainikpuri / AS Rao Nagar',
+      'Kompally',
+      'Bowenpally',
+    ],
+  },
+  {
+    zone: 'South & East Hyderabad',
+    areas: [
+      'Attapur',
+      'Rajendranagar',
+      'Uppal',
+      'Habsiguda',
+      'Tarnaka',
+      'LB Nagar',
+      'Dilsukhnagar',
+      'Shamshabad',
+      'Other Hyderabad Area',
+    ],
+  },
+];
+
 export const ISSUE_CATEGORIES = [
   'Hidden Wall / Tile Dampness (Thermal Scan)',
   'Ceiling / Inter-Floor Slab Seepage',

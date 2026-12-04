@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Check, Copy, ExternalLink, RotateCcw, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ExternalLink, X } from 'lucide-react';
 import {
   BUSINESS_CONFIG,
-  HYDERABAD_LOCALITIES,
+  HYDERABAD_DROPDOWN_GROUPS,
   ISSUE_CATEGORIES,
   PROPERTY_TYPES,
   TIME_SLOTS,
@@ -13,6 +13,7 @@ export interface BookingDraftState {
   name: string;
   phone: string;
   locality: string;
+  customLocality: string;
   propertyType: PropertyTypeId;
   urgency: 'routine' | 'emergency';
   issueCategory: string;
@@ -32,6 +33,7 @@ interface FormErrors {
   name?: string;
   phone?: string;
   locality?: string;
+  customLocality?: string;
 }
 
 function normalizeIndianPhone(raw: string): string {
@@ -52,13 +54,47 @@ export function BookingWhatsAppSection({
   onDismissHandoffNotice,
 }: BookingWhatsAppSectionProps) {
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isConfirmed, setIsConfirmed] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
 
   const propertyLabel =
     PROPERTY_TYPES.find((p) => p.id === draft.propertyType)?.label ?? 'Residential Property';
 
-  const formattedMessage = useMemo(() => {
+  const handleFieldChange = (patch: Partial<BookingDraftState>) => {
+    onUpdateDraft(patch);
+    if (submittedUrl) {
+      setSubmittedUrl(null);
+    }
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextErrors: FormErrors = {};
+
+    if (draft.name.trim().length < 2) {
+      nextErrors.name = 'Please enter your name.';
+    }
+
+    const cleanedPhone = normalizeIndianPhone(draft.phone);
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      nextErrors.phone = 'Enter a valid 10-digit Indian mobile number.';
+    }
+
+    if (!draft.locality) {
+      nextErrors.locality = 'Please select your Hyderabad area from the dropdown.';
+    }
+
+    if (draft.locality === 'Other Hyderabad Area' && draft.customLocality.trim().length < 2) {
+      nextErrors.customLocality = 'Please enter your locality or street name.';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    const resolvedLocality =
+      draft.locality === 'Other Hyderabad Area' ? draft.customLocality.trim() : draft.locality;
+
     const urgencyLabel =
       draft.urgency === 'emergency'
         ? 'URGENT LEAK EMERGENCY — Priority Dispatch'
@@ -68,9 +104,9 @@ export function BookingWhatsAppSection({
       `Hello ${BUSINESS_CONFIG.brandName} Hyderabad,`,
       '',
       `Request Type: ${urgencyLabel}`,
-      `Name: ${draft.name.trim() || '[Your Name]'}`,
-      `Phone: +91 ${normalizeIndianPhone(draft.phone) || '[10-digit Mobile]'}`,
-      `Locality: ${draft.locality.trim() || '[Hyderabad Area]'}`,
+      `Name: ${draft.name.trim()}`,
+      `Phone: +91 ${cleanedPhone}`,
+      `Area: ${resolvedLocality}`,
       `Property Type: ${propertyLabel}`,
       `Issue: ${draft.issueCategory}`,
       `Preferred Timing: ${draft.timeSlot}`,
@@ -85,72 +121,37 @@ export function BookingWhatsAppSection({
     }
 
     lines.push('', 'Please confirm technician availability and arrival window.');
-    return lines.join('\n');
-  }, [draft, propertyLabel]);
 
-  const whatsappUrl = useMemo(() => {
-    return `https://wa.me/${BUSINESS_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-      formattedMessage
+    const whatsappUrl = `https://wa.me/${BUSINESS_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+      lines.join('\n')
     )}`;
-  }, [formattedMessage]);
 
-  const validateAndSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const nextErrors: FormErrors = {};
+    setSubmittedUrl(whatsappUrl);
 
-    if (draft.name.trim().length < 2) {
-      nextErrors.name = 'Please enter your name so our plumber knows who to ask for.';
-    }
-
-    const cleanedPhone = normalizeIndianPhone(draft.phone);
-    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
-      nextErrors.phone = 'Enter a valid 10-digit Indian mobile number (starting with 6–9).';
-    }
-
-    if (draft.locality.trim().length < 2) {
-      nextErrors.locality = 'Enter your Hyderabad locality or pincode.';
-    }
-
-    setErrors(nextErrors);
-
-    if (Object.keys(nextErrors).length === 0) {
-      setIsConfirmed(true);
-    } else {
-      setIsConfirmed(false);
-    }
-  };
-
-  const handleFieldChange = (patch: Partial<BookingDraftState>) => {
-    onUpdateDraft(patch);
-    if (isConfirmed) {
-      setIsConfirmed(false);
-    }
-  };
-
-  const handleCopyMessage = async () => {
-    try {
-      await navigator.clipboard.writeText(formattedMessage);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
-    } catch {
-      setCopied(false);
-    }
+    // Programmatic anchor click preserves user gesture cleanly without calling window.open
+    const anchor = document.createElement('a');
+    anchor.href = whatsappUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
   };
 
   return (
-    <section id="booking" className="py-20 sm:py-24 lg:py-28 bg-[#F6F7F9]">
+    <section className="py-16 sm:py-20 lg:py-24 bg-[#F6F7F9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
+        <div className="max-w-2xl mb-10">
           <div className="flex items-center gap-2.5 text-sm font-semibold text-amber-800 mb-3">
             <span className="w-7 h-px bg-amber-600 shrink-0" aria-hidden="true" />
-            <span>Direct WhatsApp Inspection Dispatch</span>
+            <span>Book an Inspection</span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#0B111E] leading-[1.08]">
-            Book a thermal scan or plumbing visit.
-          </h2>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#0B111E] leading-[1.08]">
+            Schedule a thermal scan or plumbing visit in Hyderabad.
+          </h1>
           <p className="mt-3.5 text-base text-slate-600 leading-relaxed">
-            Enter your site details below. We validate your request and prepare a structured
-            WhatsApp message routed straight to Zentrixa&apos;s Hyderabad dispatch desk.
+            Select your Hyderabad locality and issue details below. Submitting redirects straight to
+            our WhatsApp dispatch desk with your details ready to send.
           </p>
         </div>
 
@@ -172,11 +173,11 @@ export function BookingWhatsAppSection({
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Booking Form */}
+          {/* Clean Booking Form */}
           <form
-            onSubmit={validateAndSubmit}
+            onSubmit={handleSubmit}
             noValidate
-            className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-9 space-y-6"
+            className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-9 space-y-6"
           >
             {/* Urgency Mode Switch */}
             <div>
@@ -294,7 +295,7 @@ export function BookingWhatsAppSection({
                   htmlFor="booking-phone"
                   className="block text-sm font-semibold text-slate-900 mb-1.5"
                 >
-                  Mobile Number (WhatsApp) <span className="text-amber-700">*</span>
+                  Mobile Number <span className="text-amber-700">*</span>
                 </label>
                 <div className="flex">
                   <span className="inline-flex items-center px-3 text-sm font-mono text-slate-600 bg-slate-100 border border-r-0 border-slate-300 rounded-l-lg">
@@ -310,7 +311,7 @@ export function BookingWhatsAppSection({
                       handleFieldChange({ phone: e.target.value });
                       if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                     }}
-                    placeholder="98480 XXXXX"
+                    placeholder="97001 XXXXX"
                     aria-invalid={Boolean(errors.phone)}
                     className={`w-full px-3.5 py-2.5 text-sm font-mono rounded-r-lg border bg-white text-[#0B111E] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-shadow ${
                       errors.phone
@@ -327,7 +328,7 @@ export function BookingWhatsAppSection({
               </div>
             </div>
 
-            {/* Locality & Property Row */}
+            {/* Hyderabad Locality Dropdown & Property Type */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label
@@ -336,28 +337,31 @@ export function BookingWhatsAppSection({
                 >
                   Hyderabad Locality <span className="text-amber-700">*</span>
                 </label>
-                <input
+                <select
                   id="booking-locality"
-                  type="text"
-                  list="hyderabad-locality-options"
                   value={draft.locality}
                   onChange={(e) => {
                     handleFieldChange({ locality: e.target.value });
                     if (errors.locality) setErrors((prev) => ({ ...prev, locality: undefined }));
                   }}
-                  placeholder="e.g. Jubilee Hills, Gachibowli..."
                   aria-invalid={Boolean(errors.locality)}
-                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-[#0B111E] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-shadow ${
+                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-[#0B111E] focus:outline-none focus:ring-2 transition-shadow ${
                     errors.locality
                       ? 'border-red-500 focus:border-red-600 focus:ring-red-600/15'
                       : 'border-slate-300 focus:border-amber-600 focus:ring-amber-600/15'
                   }`}
-                />
-                <datalist id="hyderabad-locality-options">
-                  {HYDERABAD_LOCALITIES.map((loc) => (
-                    <option key={loc.name} value={`${loc.name} (${loc.pincode})`} />
+                >
+                  <option value="">Select your Hyderabad area</option>
+                  {HYDERABAD_DROPDOWN_GROUPS.map((group) => (
+                    <optgroup key={group.zone} label={group.zone}>
+                      {group.areas.map((area) => (
+                        <option key={area} value={area}>
+                          {area}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
-                </datalist>
+                </select>
                 {errors.locality && (
                   <p className="mt-1.5 text-xs text-red-700" role="alert">
                     {errors.locality}
@@ -388,6 +392,41 @@ export function BookingWhatsAppSection({
                 </select>
               </div>
             </div>
+
+            {/* Conditional Custom Area Input when "Other Hyderabad Area" is chosen */}
+            {draft.locality === 'Other Hyderabad Area' && (
+              <div>
+                <label
+                  htmlFor="booking-custom-locality"
+                  className="block text-sm font-semibold text-slate-900 mb-1.5"
+                >
+                  Specify Your Area / Street <span className="text-amber-700">*</span>
+                </label>
+                <input
+                  id="booking-custom-locality"
+                  type="text"
+                  value={draft.customLocality}
+                  onChange={(e) => {
+                    handleFieldChange({ customLocality: e.target.value });
+                    if (errors.customLocality) {
+                      setErrors((prev) => ({ ...prev, customLocality: undefined }));
+                    }
+                  }}
+                  placeholder="Enter your neighborhood, colony, or landmark"
+                  aria-invalid={Boolean(errors.customLocality)}
+                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-[#0B111E] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-shadow ${
+                    errors.customLocality
+                      ? 'border-red-500 focus:border-red-600 focus:ring-red-600/15'
+                      : 'border-slate-300 focus:border-amber-600 focus:ring-amber-600/15'
+                  }`}
+                />
+                {errors.customLocality && (
+                  <p className="mt-1.5 text-xs text-red-700" role="alert">
+                    {errors.customLocality}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Issue & Time Slot Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -447,133 +486,86 @@ export function BookingWhatsAppSection({
                 rows={3}
                 value={draft.notes}
                 onChange={(e) => handleFieldChange({ notes: e.target.value })}
-                placeholder="e.g. Damp patch on 2nd-floor bedroom wall behind master bathroom tiles; no visible leak at taps."
+                placeholder="e.g. Damp patch on bedroom wall behind master bathroom tiles; no visible leak at taps."
                 className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-[#0B111E] placeholder:text-slate-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none resize-y"
               />
             </div>
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-              <button
-                type="submit"
-                className="px-6 py-3.5 text-sm font-semibold text-white bg-[#0B111E] hover:bg-amber-700 rounded-lg shadow-[0_6px_20px_-6px_rgba(11,17,30,0.3)] transition-all duration-150 cursor-pointer whitespace-nowrap"
-              >
-                Validate &amp; Prepare WhatsApp Dispatch
-              </button>
+            {/* Direct Submit & Redirect to WhatsApp */}
+            <div className="pt-2 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg shadow-[0_6px_20px_-6px_rgba(21,128,61,0.45)] transition-all duration-150 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Submit &amp; Redirect to WhatsApp</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
 
-              <p className="text-xs text-slate-500">
-                No advance payment required to request an inspection slot.
-              </p>
+                <p className="text-xs text-slate-500">
+                  No advance payment required to confirm an inspection.
+                </p>
+              </div>
+
+              {submittedUrl && (
+                <div
+                  role="status"
+                  className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-950"
+                >
+                  <span>Redirecting to WhatsApp with your booking details.</span>
+                  <a
+                    href={submittedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 hover:text-emerald-950 underline underline-offset-2 whitespace-nowrap"
+                  >
+                    <span>Open WhatsApp manually</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
             </div>
           </form>
 
-          {/* Live WhatsApp Message Preview & Action Panel */}
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between">
-            <div className="px-7 py-5 bg-[#0B111E] text-white flex items-center justify-between gap-4">
-              <div>
-                <h3 className="font-display text-base font-bold text-white">
-                  WhatsApp Dispatch Summary
-                </h3>
-                <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
-                  {BUSINESS_CONFIG.brandName} · {BUSINESS_CONFIG.displayPhone}
-                </p>
-              </div>
-              <span
-                className={`text-xs font-semibold ${
-                  isConfirmed ? 'text-emerald-400' : 'text-amber-400'
-                }`}
+          {/* Clean Direct Dispatch Information Sidebar */}
+          <aside className="lg:col-span-4 space-y-6">
+            <div className="bg-[#0B111E] text-white rounded-2xl border border-slate-800 p-7">
+              <p className="text-xs font-semibold tracking-wide text-amber-400">
+                Direct Hyderabad Desk
+              </p>
+              <a
+                href={`tel:+${BUSINESS_CONFIG.whatsappNumber}`}
+                className="mt-2 block font-mono text-2xl font-semibold text-white hover:text-amber-400 transition-colors tabular-nums"
               >
-                {isConfirmed ? 'Verified & Ready' : 'Live Draft'}
-              </span>
-            </div>
+                {BUSINESS_CONFIG.displayPhone}
+              </a>
+              <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+                {BUSINESS_CONFIG.operatingHours}
+              </p>
 
-            <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between">
-              <pre className="p-4 rounded-xl bg-[#F6F7F9] border border-slate-200/90 font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed overflow-x-auto">
-                {formattedMessage}
-              </pre>
-
-              <div className="mt-6 pt-5 border-t border-slate-200/90 space-y-3">
-                {isConfirmed ? (
-                  <>
-                    <div
-                      role="status"
-                      className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900"
-                    >
-                      Booking details verified. Click below to open WhatsApp with your message
-                      pre-filled, or copy the text directly.
-                    </div>
-
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors duration-150 whitespace-nowrap"
-                    >
-                      <span>Send Pre-Filled WhatsApp Message</span>
-                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                    </a>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={handleCopyMessage}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                            <span>Copied Text</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Copy Message</span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setIsConfirmed(false)}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Edit Details</span>
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      Complete your name, 10-digit mobile number, and Hyderabad locality on the
-                      left, then click <strong>Validate &amp; Prepare WhatsApp Dispatch</strong> to
-                      unlock your one-tap WhatsApp link.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleCopyMessage}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      {copied ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                          <span>Draft Copied to Clipboard</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Copy Current Draft</span>
-                        </>
-                      )}
-                    </button>
-                  </>
-                )}
-
-                <div className="pt-3 text-xs text-slate-500">
-                  {BUSINESS_CONFIG.operatingHours}
-                </div>
+              <div className="mt-6 pt-6 border-t border-white/10 space-y-4">
+                <p className="text-xs font-semibold text-slate-300">What happens next</p>
+                <ol className="space-y-3 text-sm text-slate-300">
+                  <li className="flex items-start gap-3">
+                    <span className="font-mono text-xs text-amber-400 mt-0.5">01.</span>
+                    <span>Your request opens directly in WhatsApp for immediate confirmation.</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="font-mono text-xs text-amber-400 mt-0.5">02.</span>
+                    <span>
+                      Our senior plumber arrives equipped with calibrated thermal imaging gear.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="font-mono text-xs text-amber-400 mt-0.5">03.</span>
+                    <span>
+                      Exact leak location and transparent quote shared before any repair work starts.
+                    </span>
+                  </li>
+                </ol>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </section>

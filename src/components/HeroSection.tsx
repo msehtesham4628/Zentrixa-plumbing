@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BUSINESS_CONFIG, MEDIA_ASSETS } from '../data/zentrixaData';
+import { Link } from '../lib/router';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
@@ -33,10 +34,7 @@ const PROOF_METRICS = [
 
 export function HeroSection({ onBookThermal, onEmergencyDispatch }: HeroSectionProps) {
   return (
-    <section
-      id="top"
-      className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-slate-200/90 bg-[#F6F7F9] bg-architectural-grid"
-    >
+    <section className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-slate-200/90 bg-[#F6F7F9] bg-architectural-grid">
       {/* Subtle warm top-right atmospheric radial wash */}
       <div
         aria-hidden="true"
@@ -89,12 +87,12 @@ export function HeroSection({ onBookThermal, onEmergencyDispatch }: HeroSectionP
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
 
-                <a
-                  href="#estimator"
+                <Link
+                  to="/estimator"
                   className="inline-flex items-center justify-center px-6 py-3.5 text-sm sm:text-[15px] font-semibold text-[#0B111E] bg-white border border-slate-300/90 hover:border-slate-400 hover:bg-slate-50 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   Estimate Inspection Cost
-                </a>
+                </Link>
               </div>
             </div>
 
