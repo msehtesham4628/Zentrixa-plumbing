@@ -1,0 +1,6 @@
+{
+  "name": "Zentrixa",
+  "description": "30+ years of residential and commercial plumbing craftsmanship paired with specialized non-destructive thermal imaging leak detection across Hyderabad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
