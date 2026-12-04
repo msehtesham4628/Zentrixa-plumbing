@@ -4,17 +4,41 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-slate-800">
+    <footer className="relative bg-[#0B111E] text-slate-300 border-t border-slate-800">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/60 to-transparent"
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           <div className="md:col-span-5">
             <a
               href="#top"
-              className="font-display text-xl font-bold tracking-tight text-white"
+              className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.025em] text-white"
             >
-              {BUSINESS_CONFIG.brandName}
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <rect
+                  x="2.5"
+                  y="2.5"
+                  width="19"
+                  height="19"
+                  rx="4.5"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.75"
+                />
+                <circle cx="12" cy="12" r="4.25" stroke="#F59E0B" strokeWidth="1.75" />
+                <circle cx="12" cy="12" r="1.4" fill="#F59E0B" />
+              </svg>
+              <span>{BUSINESS_CONFIG.brandName}</span>
             </a>
-            <p className="mt-3 text-sm text-slate-400 leading-relaxed max-w-md">
+            <p className="mt-4 text-sm text-slate-400 leading-relaxed max-w-md">
               {BUSINESS_CONFIG.experienceYears} years of master residential and commercial plumbing
               paired with specialized non-destructive infrared thermal imaging across{' '}
               {BUSINESS_CONFIG.city}.
@@ -24,7 +48,7 @@ export function Footer() {
 
           <div className="md:col-span-3">
             <h3 className="text-sm font-semibold text-white">Navigation</h3>
-            <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
               <li>
                 <a href="#thermal-scan" className="hover:text-white transition-colors">
                   Thermal Comparison
@@ -55,10 +79,10 @@ export function Footer() {
 
           <div className="md:col-span-4">
             <h3 className="text-sm font-semibold text-white">Hyderabad Dispatch Desk</h3>
-            <dl className="mt-3 space-y-2 text-sm">
+            <dl className="mt-4 space-y-3 text-sm">
               <div>
                 <dt className="text-xs text-slate-500">Phone &amp; WhatsApp</dt>
-                <dd className="font-mono text-slate-200 tabular-nums mt-0.5">
+                <dd className="font-mono text-slate-100 tabular-nums mt-0.5">
                   <a
                     href={`tel:+${BUSINESS_CONFIG.whatsappNumber}`}
                     className="hover:text-amber-400 transition-colors"
@@ -75,7 +99,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
           <p>
             &copy; {year} {BUSINESS_CONFIG.brandName} Plumbing &amp; Thermal Diagnostics,{' '}
             {BUSINESS_CONFIG.city}. All rights reserved.

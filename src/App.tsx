@@ -114,7 +114,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0B111E]">
       <Navbar onBookClick={scrollToBooking} />
 
       <main className="flex-1">

@@ -5,10 +5,12 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F8FAFC;
+  --color-canvas: #F6F7F9;
   --color-surface: #FFFFFF;
-  --color-surface-subtle: #F1F5F9;
-  --color-ink: #0F172A;
+  --color-surface-subtle: #EEF1F5;
+  --color-obsidian: #0B111E;
+  --color-obsidian-surface: #121A2B;
+  --color-ink: #0B111E;
   --color-ink-muted: #475569;
   --color-border-hairline: #E2E8F0;
   --color-thermal: #D97706;
@@ -21,6 +23,9 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: var(--color-canvas);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -53,4 +58,20 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural draft grid for hero atmosphere */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Subtle precision thermal grid for dark diagnostic showcase */
+.bg-diagnostic-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }

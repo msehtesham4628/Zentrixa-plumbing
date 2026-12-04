@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { MoveHorizontal, ArrowRight } from 'lucide-react';
+import { motion } from 'motion/react';
 import { THERMAL_SCENARIOS, type ThermalScenario } from '../data/zentrixaData';
 import { ResilientImage } from './ResilientImage';
 
@@ -67,27 +68,47 @@ export function ThermalComparisonSection({
   };
 
   return (
-    <section id="thermal-scan" className="py-16 sm:py-20 lg:py-24 bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      id="thermal-scan"
+      className="relative py-20 sm:py-24 lg:py-28 bg-[#0B111E] text-slate-100 bg-diagnostic-grid border-b border-slate-800/80 overflow-hidden"
+    >
+      {/* Delicate amber diagnostic glow behind viewer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[820px] h-[300px] opacity-20 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(217,119,6,0.45) 0%, rgba(11,17,30,0) 70%)',
+        }}
+      />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header + Interactive Scenario Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
+        >
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-amber-700 mb-2">
-              Specialized Thermal Imaging Diagnostics
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-amber-400 mb-3">
+              <span className="w-7 h-px bg-amber-500 shrink-0" aria-hidden="true" />
+              <span>Specialized Thermal Imaging Diagnostics</span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-white leading-[1.1]">
               See what hides behind intact tiles and concrete.
             </h2>
-            <p className="mt-3 text-base text-slate-600 leading-relaxed">
-              Drag the divider across real inspection scenarios to compare what looks dry to the
-              naked eye against the live infrared thermal signature we capture on site.
+            <p className="mt-3.5 text-base text-slate-300 tracking-[0.01em] leading-relaxed">
+              Drag the divider across real Hyderabad inspection scenarios to compare what appears
+              dry to the naked eye against the infrared thermogram we capture on site.
             </p>
           </div>
 
           <div
             role="tablist"
             aria-label="Thermal inspection scenarios"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start lg:self-auto"
+            className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-[#121A2B] rounded-xl border border-white/10 self-start lg:self-auto"
           >
             {THERMAL_SCENARIOS.map((scenario) => {
               const isActive = scenario.id === activeScenario.id;
@@ -101,10 +122,10 @@ export function ThermalComparisonSection({
                     setActiveScenarioId(scenario.id);
                     setSplitPercent(52);
                   }}
-                  className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-white text-slate-950 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-950'
+                      ? 'bg-amber-500 text-slate-950 font-semibold'
+                      : 'text-slate-300 hover:text-white hover:bg-white/5'
                   }`}
                 >
                   {scenario.tabLabel}
@@ -112,7 +133,7 @@ export function ThermalComparisonSection({
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Hidden SVG Ironbow Filter for Commercial Manifold Thermal View */}
         <svg className="sr-only" aria-hidden="true">
@@ -141,7 +162,7 @@ export function ThermalComparisonSection({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 bg-slate-900 select-none touch-none cursor-ew-resize"
+              className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-white/15 bg-slate-950 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)] select-none touch-none cursor-ew-resize"
             >
               {/* Base Layer: Thermal Infrared View (Right Side Revealed) */}
               <div className="absolute inset-0">
@@ -183,16 +204,16 @@ export function ThermalComparisonSection({
               </div>
 
               {/* Crisp Corner View Labels */}
-              <div className="pointer-events-none absolute top-4 left-4 bg-slate-950/80 text-white text-xs font-medium px-3 py-1.5 rounded-md">
+              <div className="pointer-events-none absolute top-4 left-4 bg-[#0B111E]/85 backdrop-blur-sm border border-white/15 text-slate-100 text-xs font-medium px-3 py-1.5 rounded-md">
                 Visible Light View
               </div>
-              <div className="pointer-events-none absolute top-4 right-4 bg-amber-600/95 text-white text-xs font-medium px-3 py-1.5 rounded-md">
+              <div className="pointer-events-none absolute top-4 right-4 bg-amber-500 text-slate-950 text-xs font-semibold px-3 py-1.5 rounded-md shadow-sm">
                 Thermal Infrared Scan
               </div>
 
               {/* Vertical Split Divider & Interactive Handle */}
               <div
-                className="absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.35)] pointer-events-none"
+                className="absolute inset-y-0 w-0.5 bg-white shadow-[0_0_16px_rgba(255,255,255,0.65)] pointer-events-none"
                 style={{ left: `${splitPercent}%` }}
               />
 
@@ -205,16 +226,16 @@ export function ThermalComparisonSection({
                 aria-valuenow={splitPercent}
                 onKeyDown={handleSliderKeyDown}
                 style={{ left: `${splitPercent}%` }}
-                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white text-slate-950 border-2 border-amber-600 shadow-md flex items-center justify-center focus-visible:ring-2 focus-visible:ring-amber-600"
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white text-[#0B111E] border-[3px] border-amber-500 shadow-[0_6px_24px_rgba(0,0,0,0.45)] flex items-center justify-center focus-visible:ring-2 focus-visible:ring-amber-400 transition-transform duration-100 hover:scale-105"
               >
                 <MoveHorizontal className="w-5 h-5 text-amber-700" aria-hidden="true" />
               </div>
 
               {/* Bottom Thermal Scale Strip */}
-              <div className="pointer-events-none absolute bottom-3 right-4 hidden sm:flex items-center gap-2 bg-slate-950/80 px-3 py-1.5 rounded-md text-[11px] font-mono text-slate-100 tabular-nums">
+              <div className="pointer-events-none absolute bottom-4 right-4 hidden sm:flex items-center gap-2.5 bg-[#0B111E]/88 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-md text-[11px] font-mono text-slate-100 tabular-nums">
                 <span>{activeScenario.leakCoreTempC}</span>
                 <span
-                  className="w-24 h-2 rounded-sm"
+                  className="w-28 h-2 rounded-sm"
                   style={{
                     background:
                       'linear-gradient(90deg, #1e1b4b 0%, #4338ca 25%, #9333ea 50%, #ea580c 78%, #facc15 100%)',
@@ -230,74 +251,76 @@ export function ThermalComparisonSection({
                 <button
                   type="button"
                   onClick={() => setSplitPercent(90)}
-                  className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium text-slate-200 bg-white/8 hover:bg-white/15 border border-white/10 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Visible View
                 </button>
                 <button
                   type="button"
                   onClick={() => setSplitPercent(50)}
-                  className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium text-slate-200 bg-white/8 hover:bg-white/15 border border-white/10 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                 >
                   50 / 50 Split
                 </button>
                 <button
                   type="button"
                   onClick={() => setSplitPercent(12)}
-                  className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-medium text-slate-200 bg-white/8 hover:bg-white/15 border border-white/10 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Full Thermal
                 </button>
               </div>
-              <p className="text-xs font-mono text-slate-500 tabular-nums">
+              <p className="text-xs font-mono text-slate-400 tabular-nums">
                 Split position: {splitPercent}% visible · {100 - splitPercent}% thermal
               </p>
             </div>
           </div>
 
           {/* Diagnostic Readout Panel */}
-          <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-7 flex flex-col justify-between">
+          <div className="lg:col-span-4 rounded-2xl border border-white/12 bg-[#121A2B] p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500">{activeScenario.locationContext}</p>
-              <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-slate-950 leading-snug">
+              <p className="text-xs font-medium text-slate-400 tracking-[0.01em]">
+                {activeScenario.locationContext}
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-bold text-white leading-snug tracking-[-0.015em]">
                 {activeScenario.title}
               </h3>
 
-              <p className="mt-4 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-4 text-sm text-slate-300 leading-relaxed tracking-[0.01em]">
                 {activeScenario.findingSummary}
               </p>
 
               {/* Tabular Diagnostic Readings */}
-              <dl className="mt-6 pt-6 border-t border-slate-200 grid grid-cols-2 gap-y-5 gap-x-4">
+              <dl className="mt-7 pt-6 border-t border-white/10 grid grid-cols-2 gap-y-5 gap-x-4">
                 <div>
-                  <dt className="text-xs text-slate-500">Dry Surface Temp</dt>
-                  <dd className="mt-1 font-mono text-lg font-semibold text-slate-950 tabular-nums">
+                  <dt className="text-xs text-slate-400">Dry Surface Temp</dt>
+                  <dd className="mt-1 font-mono text-xl font-semibold text-white tabular-nums">
                     {activeScenario.ambientTempC}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Leak Plume Core</dt>
-                  <dd className="mt-1 font-mono text-lg font-semibold text-amber-700 tabular-nums">
+                  <dt className="text-xs text-slate-400">Leak Plume Core</dt>
+                  <dd className="mt-1 font-mono text-xl font-semibold text-amber-400 tabular-nums">
                     {activeScenario.leakCoreTempC}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">Thermal Delta</dt>
-                  <dd className="mt-1 font-mono text-lg font-semibold text-slate-950 tabular-nums">
+                  <dt className="text-xs text-slate-400">Thermal Delta</dt>
+                  <dd className="mt-1 font-mono text-xl font-semibold text-white tabular-nums">
                     {activeScenario.deltaTempC}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-500">On-Site Scan Time</dt>
-                  <dd className="mt-1 font-mono text-lg font-semibold text-slate-950 tabular-nums">
+                  <dt className="text-xs text-slate-400">On-Site Scan Time</dt>
+                  <dd className="mt-1 font-mono text-xl font-semibold text-white tabular-nums">
                     {activeScenario.scanTime}
                   </dd>
                 </div>
               </dl>
 
-              <div className="mt-6 pt-5 border-t border-slate-200">
-                <p className="text-xs text-slate-500">Non-Destructive Impact</p>
-                <p className="mt-1 text-sm font-semibold text-emerald-800">
+              <div className="mt-6 pt-5 border-t border-white/10">
+                <p className="text-xs text-slate-400">Non-Destructive Impact</p>
+                <p className="mt-1 text-sm font-semibold text-emerald-300">
                   {activeScenario.tilesSaved}
                 </p>
               </div>
@@ -306,7 +329,7 @@ export function ThermalComparisonSection({
             <button
               type="button"
               onClick={() => onSelectScenarioForBooking(mapScenarioToIssue(activeScenario.id))}
-              className="mt-7 w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-slate-950 hover:bg-amber-700 rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap"
             >
               <span>Book Scan for This Issue</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

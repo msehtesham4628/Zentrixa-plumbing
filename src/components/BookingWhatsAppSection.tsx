@@ -138,26 +138,26 @@ export function BookingWhatsAppSection({
   };
 
   return (
-    <section id="booking" className="py-16 sm:py-20 lg:py-24 bg-[#F8FAFC]">
+    <section id="booking" className="py-20 sm:py-24 lg:py-28 bg-[#F6F7F9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-10">
-          <p className="text-sm font-semibold text-amber-700 mb-2">
-            Direct WhatsApp Inspection Dispatch
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+        <div className="max-w-2xl mb-12">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-amber-800 mb-3">
+            <span className="w-7 h-px bg-amber-600 shrink-0" aria-hidden="true" />
+            <span>Direct WhatsApp Inspection Dispatch</span>
+          </div>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#0B111E] leading-[1.08]">
             Book a thermal scan or plumbing visit.
           </h2>
-          <p className="mt-3 text-base text-slate-600 leading-relaxed">
-            Fill in your site details below. We validate your request and prepare a structured
-            WhatsApp message routed straight to Zentrixa&apos;s Hyderabad dispatch desk—no account
-            creation or waiting on hold.
+          <p className="mt-3.5 text-base text-slate-600 leading-relaxed">
+            Enter your site details below. We validate your request and prepare a structured
+            WhatsApp message routed straight to Zentrixa&apos;s Hyderabad dispatch desk.
           </p>
         </div>
 
         {handoffNotice && (
           <div
             role="status"
-            className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 flex items-center justify-between gap-4 text-sm text-amber-950"
+            className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 flex items-center justify-between gap-4 text-sm text-amber-950"
           >
             <span>{handoffNotice}</span>
             <button
@@ -176,11 +176,11 @@ export function BookingWhatsAppSection({
           <form
             onSubmit={validateAndSubmit}
             noValidate
-            className="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-6"
+            className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-7 sm:p-9 space-y-6"
           >
             {/* Urgency Mode Switch */}
             <div>
-              <span className="block text-sm font-semibold text-slate-950 mb-2.5">
+              <span className="block text-sm font-semibold text-[#0B111E] mb-2.5">
                 Dispatch Priority
               </span>
               <div
@@ -192,9 +192,9 @@ export function BookingWhatsAppSection({
                   type="button"
                   aria-pressed={draft.urgency === 'routine'}
                   onClick={() => handleFieldChange({ urgency: 'routine' })}
-                  className={`text-left px-4 py-3 rounded-lg border transition-colors cursor-pointer ${
+                  className={`text-left px-4 py-3.5 rounded-xl border transition-colors cursor-pointer ${
                     draft.urgency === 'routine'
-                      ? 'border-slate-950 bg-slate-950 text-white'
+                      ? 'border-[#0B111E] bg-[#0B111E] text-white'
                       : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
                   }`}
                 >
@@ -217,7 +217,7 @@ export function BookingWhatsAppSection({
                       timeSlot: 'Earliest Available Today',
                     })
                   }
-                  className={`text-left px-4 py-3 rounded-lg border transition-colors cursor-pointer ${
+                  className={`text-left px-4 py-3.5 rounded-xl border transition-colors cursor-pointer ${
                     draft.urgency === 'emergency'
                       ? 'border-amber-600 bg-amber-600 text-white'
                       : 'border-slate-200 bg-white text-slate-800 hover:border-amber-300'
@@ -237,19 +237,19 @@ export function BookingWhatsAppSection({
 
             {/* Attached Estimate Reference */}
             {draft.attachedEstimate && (
-              <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-4 py-3 flex items-start justify-between gap-4">
+              <div className="rounded-xl border border-slate-200 bg-[#F6F7F9] px-4 py-3.5 flex items-start justify-between gap-4">
                 <div>
                   <div className="text-xs font-medium text-slate-500">
                     Attached Cost Estimator Reference
                   </div>
-                  <div className="mt-0.5 text-sm font-medium text-slate-900">
+                  <div className="mt-0.5 text-sm font-medium text-[#0B111E]">
                     {draft.attachedEstimate}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleFieldChange({ attachedEstimate: null })}
-                  className="text-xs font-medium text-slate-500 hover:text-slate-900 underline underline-offset-2 shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-slate-500 hover:text-[#0B111E] underline underline-offset-2 shrink-0 cursor-pointer"
                 >
                   Remove
                 </button>
@@ -276,10 +276,10 @@ export function BookingWhatsAppSection({
                   }}
                   placeholder="e.g. Karthik Reddy"
                   aria-invalid={Boolean(errors.name)}
-                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-950 placeholder:text-slate-400 focus:outline-none ${
+                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-[#0B111E] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-shadow ${
                     errors.name
-                      ? 'border-red-500 focus:border-red-600'
-                      : 'border-slate-300 focus:border-amber-600'
+                      ? 'border-red-500 focus:border-red-600 focus:ring-red-600/15'
+                      : 'border-slate-300 focus:border-amber-600 focus:ring-amber-600/15'
                   }`}
                 />
                 {errors.name && (
@@ -312,10 +312,10 @@ export function BookingWhatsAppSection({
                     }}
                     placeholder="98480 XXXXX"
                     aria-invalid={Boolean(errors.phone)}
-                    className={`w-full px-3.5 py-2.5 text-sm font-mono rounded-r-lg border bg-white text-slate-950 placeholder:text-slate-400 focus:outline-none ${
+                    className={`w-full px-3.5 py-2.5 text-sm font-mono rounded-r-lg border bg-white text-[#0B111E] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-shadow ${
                       errors.phone
-                        ? 'border-red-500 focus:border-red-600'
-                        : 'border-slate-300 focus:border-amber-600'
+                        ? 'border-red-500 focus:border-red-600 focus:ring-red-600/15'
+                        : 'border-slate-300 focus:border-amber-600 focus:ring-amber-600/15'
                     }`}
                   />
                 </div>
@@ -347,10 +347,10 @@ export function BookingWhatsAppSection({
                   }}
                   placeholder="e.g. Jubilee Hills, Gachibowli..."
                   aria-invalid={Boolean(errors.locality)}
-                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-950 placeholder:text-slate-400 focus:outline-none ${
+                  className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-[#0B111E] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-shadow ${
                     errors.locality
-                      ? 'border-red-500 focus:border-red-600'
-                      : 'border-slate-300 focus:border-amber-600'
+                      ? 'border-red-500 focus:border-red-600 focus:ring-red-600/15'
+                      : 'border-slate-300 focus:border-amber-600 focus:ring-amber-600/15'
                   }`}
                 />
                 <datalist id="hyderabad-locality-options">
@@ -378,7 +378,7 @@ export function BookingWhatsAppSection({
                   onChange={(e) =>
                     handleFieldChange({ propertyType: e.target.value as PropertyTypeId })
                   }
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-950 focus:border-amber-600 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-[#0B111E] focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none"
                 >
                   {PROPERTY_TYPES.map((prop) => (
                     <option key={prop.id} value={prop.id}>
@@ -402,7 +402,7 @@ export function BookingWhatsAppSection({
                   id="booking-issue"
                   value={draft.issueCategory}
                   onChange={(e) => handleFieldChange({ issueCategory: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-950 focus:border-amber-600 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-[#0B111E] focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none"
                 >
                   {ISSUE_CATEGORIES.map((category) => (
                     <option key={category} value={category}>
@@ -423,7 +423,7 @@ export function BookingWhatsAppSection({
                   id="booking-slot"
                   value={draft.timeSlot}
                   onChange={(e) => handleFieldChange({ timeSlot: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-950 focus:border-amber-600 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-[#0B111E] focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none"
                 >
                   {TIME_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -448,14 +448,14 @@ export function BookingWhatsAppSection({
                 value={draft.notes}
                 onChange={(e) => handleFieldChange({ notes: e.target.value })}
                 placeholder="e.g. Damp patch on 2nd-floor bedroom wall behind master bathroom tiles; no visible leak at taps."
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-950 placeholder:text-slate-400 focus:border-amber-600 focus:outline-none resize-y"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-[#0B111E] placeholder:text-slate-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/15 focus:outline-none resize-y"
               />
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
               <button
                 type="submit"
-                className="px-6 py-3.5 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                className="px-6 py-3.5 text-sm font-semibold text-white bg-[#0B111E] hover:bg-amber-700 rounded-lg shadow-[0_6px_20px_-6px_rgba(11,17,30,0.3)] transition-all duration-150 cursor-pointer whitespace-nowrap"
               >
                 Validate &amp; Prepare WhatsApp Dispatch
               </button>
@@ -467,110 +467,110 @@ export function BookingWhatsAppSection({
           </form>
 
           {/* Live WhatsApp Message Preview & Action Panel */}
-          <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-slate-950">
-                    WhatsApp Message Preview
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    To: {BUSINESS_CONFIG.brandName} ({BUSINESS_CONFIG.displayPhone})
-                  </p>
-                </div>
-                <span
-                  className={`text-xs font-semibold ${
-                    isConfirmed ? 'text-emerald-700' : 'text-slate-500'
-                  }`}
-                >
-                  {isConfirmed ? 'Verified & Ready' : 'Live Draft'}
-                </span>
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between">
+            <div className="px-7 py-5 bg-[#0B111E] text-white flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-display text-base font-bold text-white">
+                  WhatsApp Dispatch Summary
+                </h3>
+                <p className="text-xs text-slate-400 font-mono tabular-nums mt-0.5">
+                  {BUSINESS_CONFIG.brandName} · {BUSINESS_CONFIG.displayPhone}
+                </p>
               </div>
-
-              <pre className="mt-5 p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed overflow-x-auto">
-                {formattedMessage}
-              </pre>
+              <span
+                className={`text-xs font-semibold ${
+                  isConfirmed ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              >
+                {isConfirmed ? 'Verified & Ready' : 'Live Draft'}
+              </span>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-slate-200 space-y-3">
-              {isConfirmed ? (
-                <>
-                  <div
-                    role="status"
-                    className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900"
-                  >
-                    Booking details verified. Click below to open WhatsApp with your message
-                    pre-filled, or copy the text directly.
-                  </div>
+            <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between">
+              <pre className="p-4 rounded-xl bg-[#F6F7F9] border border-slate-200/90 font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed overflow-x-auto">
+                {formattedMessage}
+              </pre>
 
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors duration-150 whitespace-nowrap"
-                  >
-                    <span>Send Pre-Filled WhatsApp Message</span>
-                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                  </a>
+              <div className="mt-6 pt-5 border-t border-slate-200/90 space-y-3">
+                {isConfirmed ? (
+                  <>
+                    <div
+                      role="status"
+                      className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900"
+                    >
+                      Booking details verified. Click below to open WhatsApp with your message
+                      pre-filled, or copy the text directly.
+                    </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors duration-150 whitespace-nowrap"
+                    >
+                      <span>Send Pre-Filled WhatsApp Message</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </a>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={handleCopyMessage}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                            <span>Copied Text</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Copy Message</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsConfirmed(false)}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Edit Details</span>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Complete your name, 10-digit mobile number, and Hyderabad locality on the
+                      left, then click <strong>Validate &amp; Prepare WhatsApp Dispatch</strong> to
+                      unlock your one-tap WhatsApp link.
+                    </p>
                     <button
                       type="button"
                       onClick={handleCopyMessage}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {copied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                          <span>Copied Text</span>
+                          <span>Draft Copied to Clipboard</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Copy Message</span>
+                          <span>Copy Current Draft</span>
                         </>
                       )}
                     </button>
+                  </>
+                )}
 
-                    <button
-                      type="button"
-                      onClick={() => setIsConfirmed(false)}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Edit Details</span>
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Complete your name, 10-digit mobile number, and Hyderabad locality on the left,
-                    then click <strong>Validate &amp; Prepare WhatsApp Dispatch</strong> to unlock
-                    your one-tap WhatsApp link.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleCopyMessage}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                        <span>Draft Copied to Clipboard</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Copy Current Draft</span>
-                      </>
-                    )}
-                  </button>
-                </>
-              )}
-
-              <div className="pt-3 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
-                <span>{BUSINESS_CONFIG.operatingHours}</span>
+                <div className="pt-3 text-xs text-slate-500">
+                  {BUSINESS_CONFIG.operatingHours}
+                </div>
               </div>
             </div>
           </div>
